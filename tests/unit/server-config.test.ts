@@ -14,10 +14,10 @@ describe("getServerSideConfig - NEXTCHATLITE_DEFAULT_MODEL & DEFAULT_MODEL", () 
     process.env = originalEnv;
   });
 
-  test("defaults to first model in models.json (google/gemini-3.5-flash) when DEFAULT_MODEL is empty or unset", () => {
+  test("defaults to first model in models.json (google/gemini-3.1-flash-lite) when DEFAULT_MODEL is empty or unset", () => {
     const config = getServerSideConfig();
-    expect(config.defaultModel).toBe("google/gemini-3.5-flash");
-    expect(getDefaultModel()).toBe("google/gemini-3.5-flash");
+    expect(config.defaultModel).toBe("google/gemini-3.1-flash-lite");
+    expect(getDefaultModel()).toBe("google/gemini-3.1-flash-lite");
   });
 
   test("uses NEXTCHATLITE_DEFAULT_MODEL when provided", () => {
@@ -49,8 +49,8 @@ describe("getServerSideConfig - NEXTCHATLITE_DEFAULT_MODEL & DEFAULT_MODEL", () 
     const config = getServerSideConfig();
     expect(config.defaultModel).toBe("openai/gpt-5-mini");
 
-    process.env.DEFAULT_MODEL = "gemini-3.5-flash";
-    expect(getDefaultModel()).toBe("google/gemini-3.5-flash");
+    process.env.DEFAULT_MODEL = "gemini-3.8-flash";
+    expect(getDefaultModel()).toBe("google/gemini-3.8-flash");
   });
 
   test("formats unknown models into provider/model using first provider as fallback", () => {

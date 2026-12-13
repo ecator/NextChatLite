@@ -67,7 +67,7 @@ function getInitialModelAndProvider(): {
   }
 
   return {
-    model: "gemini-3.5-flash" as ModelType,
+    model: "gemini-3.1-flash-lite" as ModelType,
     providerName: "Google" as ServiceProvider,
   };
 }

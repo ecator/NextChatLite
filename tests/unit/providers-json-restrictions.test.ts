@@ -45,9 +45,9 @@ describe("Frontend providers.json restriction and DEFAULT_MODEL fallback", () =>
 
   test("isModelInProvidersJson accurately verifies models", () => {
     // Models in providers.json
-    expect(isModelInProvidersJson("gemini-3.5-flash")).toBe(true);
-    expect(isModelInProvidersJson("google/gemini-3.5-flash")).toBe(true);
-    expect(isModelInProvidersJson("gemini-3.5-flash@Google")).toBe(true);
+    expect(isModelInProvidersJson("gemini-3.8-flash")).toBe(true);
+    expect(isModelInProvidersJson("google/gemini-3.8-flash")).toBe(true);
+    expect(isModelInProvidersJson("gemini-3.8-flash@Google")).toBe(true);
     expect(isModelInProvidersJson("gemini-3.1-flash-lite")).toBe(true);
     expect(isModelInProvidersJson("gpt-5-mini")).toBe(true);
     expect(isModelInProvidersJson("openai/gpt-5-mini")).toBe(true);
@@ -63,7 +63,7 @@ describe("Frontend providers.json restriction and DEFAULT_MODEL fallback", () =>
   test("resolveDefaultModel resolves first model in /providers.json when no defaultModel is set", () => {
     useAccessStore.setState({ defaultModel: "" });
     const def = resolveDefaultModel();
-    expect(def.model).toBe("gemini-3.5-flash");
+    expect(def.model).toBe("gemini-3.1-flash-lite");
     expect(def.providerName.toLowerCase()).toContain("google");
   });
 
@@ -77,7 +77,7 @@ describe("Frontend providers.json restriction and DEFAULT_MODEL fallback", () =>
   test("validateModelOrFallback falls back to DEFAULT_MODEL for unknown models", () => {
     useAccessStore.setState({ defaultModel: "" });
     const fallback = validateModelOrFallback("gpt-4", "OpenAI");
-    expect(fallback.model).toBe("gemini-3.5-flash");
+    expect(fallback.model).toBe("gemini-3.1-flash-lite");
 
     // When configured with custom defaultModel
     useAccessStore.setState({ defaultModel: "gpt-5-mini" });

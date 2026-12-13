@@ -57,7 +57,7 @@ export function getDefaultModel(): string {
     ""
   ).trim();
 
-  let firstModel = "google/gemini-3.5-flash";
+  let firstModel = "google/gemini-3.1-flash-lite";
   let firstProviderId = "google";
   const providerMap = new Map<string, string>();
 

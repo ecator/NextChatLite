@@ -643,7 +643,7 @@ export function resolveDefaultModel(defaultModelCandidate?: string): {
   }
 
   return {
-    model: "gemini-3.5-flash",
+    model: "gemini-3.1-flash-lite",
     providerName: "Google",
   };
 }

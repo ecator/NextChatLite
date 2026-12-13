@@ -22,7 +22,7 @@ describe("Custom models.json Catalog and Backend Integration", () => {
 
     // Google Provider Models
     const geminiFlash =
-      catalog["google/gemini-3.5-flash"] || catalog["gemini-3.5-flash"];
+      catalog["google/gemini-3.8-flash"] || catalog["gemini-3.8-flash"];
     expect(geminiFlash).toBeDefined();
     expect(geminiFlash.provider).toBe("google");
     expect(geminiFlash.npm).toBe("@ai-sdk/google");
@@ -101,7 +101,7 @@ describe("Custom models.json Catalog and Backend Integration", () => {
     // 1. Google with real-time env lookup
     const googleModel = createLanguageModel({
       messages: [{ role: "user", content: "Hello" }],
-      model: "gemini-3.5-flash",
+      model: "gemini-3.8-flash",
       provider: "google",
       npm: "@ai-sdk/google",
       env: ["NON_EXISTENT_VAR", "MY_CUSTOM_GEMINI_KEY"],
@@ -112,7 +112,7 @@ describe("Custom models.json Catalog and Backend Integration", () => {
       },
     });
     expect(googleModel).toBeDefined();
-    expect(googleModel.modelId).toBe("gemini-3.5-flash");
+    expect(googleModel.modelId).toBe("gemini-3.8-flash");
 
     // 2. OpenAI Compatible with custom API base URL
     const compatibleModel = createLanguageModel({

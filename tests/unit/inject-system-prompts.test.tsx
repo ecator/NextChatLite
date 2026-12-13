@@ -31,7 +31,7 @@ describe("System Prompt Injection across models", () => {
     const chatStore = useChatStore.getState();
     const session = chatStore.currentSession();
 
-    session.mask.modelConfig.model = "gemini-3.5-flash" as any;
+    session.mask.modelConfig.model = "gemini-3.8-flash" as any;
     session.mask.modelConfig.providerName = "google" as any;
     session.mask.modelConfig.enableInjectSystemPrompts = true;
 
@@ -51,14 +51,14 @@ describe("System Prompt Injection across models", () => {
     expect(systemMsg?.content).toContain("helpful AI assistant");
     expect(systemMsg?.content).not.toContain("ChatGPT");
     expect(systemMsg?.content).toContain("Google");
-    expect(systemMsg?.content).toContain("gemini-3.5-flash");
+    expect(systemMsg?.content).toContain("gemini-3.8-flash");
   });
 
   test("does not inject system prompt when enableInjectSystemPrompts is false", async () => {
     const chatStore = useChatStore.getState();
     const session = chatStore.currentSession();
 
-    session.mask.modelConfig.model = "gemini-3.5-flash" as any;
+    session.mask.modelConfig.model = "gemini-3.8-flash" as any;
     session.mask.modelConfig.enableInjectSystemPrompts = false;
 
     session.messages = [
