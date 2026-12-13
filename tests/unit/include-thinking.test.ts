@@ -76,10 +76,10 @@ describe("includeThinking feature and stream propagation", () => {
 
   describe("chatStore onUserInput payload transmission", () => {
     test("passes includeThinking to chat API payload in onUserInput", async () => {
-      let capturedPayload: any = null;
+      const capturedPayloads: any[] = [];
 
       global.fetch = jest.fn().mockImplementation((url, init) => {
-        capturedPayload = JSON.parse(init.body);
+        capturedPayloads.push(JSON.parse(init.body));
         return Promise.resolve({
           ok: true,
           body: new ReadableStream({
@@ -106,6 +106,7 @@ describe("includeThinking feature and stream propagation", () => {
       // Allow the background stream consumption IIFE in onUserInput to complete
       await new Promise((resolve) => setTimeout(resolve, 50));
 
+      const capturedPayload = capturedPayloads[0];
       expect(capturedPayload).toBeDefined();
       expect(capturedPayload.includeThinking).toBeUndefined();
       expect(capturedPayload.modelConfig.includeThinking).toBeUndefined();

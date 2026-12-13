@@ -890,7 +890,8 @@ export const useChatStore = createPersistStore(
         targetSession: ChatSession,
       ) {
         const config = useAppConfig.getState();
-        const session = targetSession;
+        const session = get().sessions.find((s) => s.id === targetSession.id);
+        if (!session) return;
         const modelConfig = session.mask.modelConfig;
 
         // Fallback chain for compress/summarize model:

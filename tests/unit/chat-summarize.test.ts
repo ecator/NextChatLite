@@ -1,3 +1,4 @@
+import { act, waitFor } from "@testing-library/react";
 import { useChatStore } from "@/store/chat";
 import { useAppConfig } from "@/store/config";
 import { useModelStore } from "@/store/models";
@@ -222,5 +223,104 @@ describe("Chat Summarize & Compress Model Fallback", () => {
     const messages = capturedPayload.messages;
     const lastMessage = messages[messages.length - 1];
     expect(lastMessage.role).toBe("user");
+  });
+
+  test("onUserInput auto-generates title immediately after first Q&A turn", async () => {
+    const chatPayloads: any[] = [];
+    global.fetch = jest
+      .fn()
+      .mockImplementationOnce((_url, init) => {
+        chatPayloads.push(JSON.parse(init.body));
+        return Promise.resolve({
+          ok: true,
+          body: new ReadableStream({
+            start(controller) {
+              controller.enqueue(
+                new TextEncoder().encode(
+                  'data: {"type":"text-delta","delta":"你好！有什么可以帮你的吗？"}\n\ndata: [DONE]\n\n',
+                ),
+              );
+              controller.close();
+            },
+          }),
+        });
+      })
+      .mockImplementationOnce((_url, init) => {
+        chatPayloads.push(JSON.parse(init.body));
+        return Promise.resolve({
+          ok: true,
+          body: new ReadableStream({
+            start(controller) {
+              controller.enqueue(
+                new TextEncoder().encode(
+                  'data: {"type":"text-delta","delta":"初次问候"}\n\ndata: [DONE]\n\n',
+                ),
+              );
+              controller.close();
+            },
+          }),
+        });
+      });
+
+    await useChatStore.getState().onUserInput("你好");
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledTimes(2);
+      expect(useChatStore.getState().currentSession().topic).toBe("初次问候");
+    });
+
+    const topicMessages = chatPayloads[1].messages;
+    expect(
+      topicMessages.some((m: any) => m.role === "user" && m.content === "你好"),
+    ).toBe(true);
+    expect(
+      topicMessages.some(
+        (m: any) =>
+          m.role === "assistant" && m.content === "你好！有什么可以帮你的吗？",
+      ),
+    ).toBe(true);
+  });
+
+  test("summarizeSession reads latest session state so stale snapshot respects updated topic", async () => {
+    const chatStore = useChatStore.getState();
+    const staleSession = chatStore.currentSession();
+
+    chatStore.updateTargetSession(staleSession, (s) => {
+      s.messages = [
+        { id: "1", date: "", role: "user", content: "你好" },
+        { id: "2", date: "", role: "assistant", content: "你好！" },
+      ];
+      s.topic = "Custom Renamed Topic";
+    });
+
+    global.fetch = jest.fn();
+
+    await chatStore.summarizeSession(false, staleSession);
+
+    expect(global.fetch).not.toHaveBeenCalled();
+    expect(useChatStore.getState().currentSession().topic).toBe(
+      "Custom Renamed Topic",
+    );
+  });
+
+  test("summarizeSession returns early without calling fetch if session was deleted", async () => {
+    const chatStore = useChatStore.getState();
+    const staleSession = chatStore.currentSession();
+
+    chatStore.updateTargetSession(staleSession, (s) => {
+      s.messages = [
+        { id: "1", date: "", role: "user", content: "你好" },
+        { id: "2", date: "", role: "assistant", content: "你好！" },
+      ];
+    });
+    act(() => {
+      chatStore.deleteSession(0);
+    });
+
+    global.fetch = jest.fn();
+
+    await chatStore.summarizeSession(false, staleSession);
+
+    expect(global.fetch).not.toHaveBeenCalled();
   });
 });
